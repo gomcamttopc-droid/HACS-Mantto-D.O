@@ -1,0 +1,18 @@
+APP HACS MANTENIMIENTO - VERSION SIN LOGIN
+
+Esta versión abre directo, sin usuario ni contraseña.
+
+PARA SUBIR A GITHUB:
+1. Descomprime este ZIP.
+2. Entra a tu repositorio de GitHub.
+3. Sube todos los archivos sueltos, no subas el ZIP.
+4. Deben quedar en la raíz: index.html, app.js, styles.css, manifest.json, logo.png y qrcode.local.js.
+5. En GitHub entra a Settings > Pages.
+6. Source: Deploy from a branch.
+7. Branch: main / root.
+8. Guarda.
+9. Abre el enlace HTTPS que te dé GitHub Pages.
+10. En iPhone, abrir en Safari > Compartir > Agregar a pantalla de inicio.
+
+IMPORTANTE:
+Los datos se guardan en el navegador del celular. Para que varios celulares compartan la misma información, después se debe conectar a Firebase o Supabase.

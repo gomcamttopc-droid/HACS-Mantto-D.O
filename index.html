@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Ángeles Centro Sur - Mantenimiento</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#002b66">
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="sidebar">
+    <div class="brand"><img src="logo.png"><div><b>Hospital Ángeles</b><span>Centro Sur</span></div></div>
+    <button class="nav active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
+    <button class="nav" onclick="showPage('equipos',this)">▣ Equipos</button>
+    <button class="nav" onclick="showPage('programacion',this)">📅 Programación</button>
+    <button class="nav" onclick="showPage('ots',this)">🧾 Órdenes de trabajo</button>
+    <button class="nav" onclick="showPage('qr',this)">⌗ Escanear QR</button>
+    <button class="nav" onclick="showPage('mantenimientos',this)">🔧 Historial</button>
+    <button class="nav" onclick="showPage('reportes',this)">📊 Reportes</button>
+    <button class="nav" onclick="showPage('config',this)">⚙ Configuración</button>
+    <div class="userbox"><b>Modo sin login</b><br><small>Acceso directo</small></div><div id="clock" class="clock"></div>
+  </aside>
+  <main>
+    <div class="topbar"><div><h1>Sistema de Mantenimiento</h1><p>Hospital Angeles Centro Sur</p></div><div class="dbstatus">Base local activa</div></div>
+    <section id="dashboard" class="page active">
+      <div class="grid cards"><div class="card metric blue"><b id="mEquipos">0</b><span>Equipos</span></div><div class="card metric green"><b id="mMtto">0</b><span>Mantenimientos</span></div><div class="card metric amber"><b id="mPend">0</b><span>Próximos</span></div><div class="card metric red"><b id="mVenc">0</b><span>Vencidos</span></div></div>
+      <div class="grid two"><div class="card"><h3>Avance general</h3><canvas id="chartCumplimiento"></canvas></div><div class="card"><h3>Mantenimientos por tipo</h3><canvas id="chartTipo"></canvas></div></div>
+      <div class="card"><h3>Próximos mantenimientos</h3><table><thead><tr><th>Equipo</th><th>Código</th><th>Área</th><th>Fecha</th><th>Días</th><th>Estado</th></tr></thead><tbody id="tablaProximos"></tbody></table></div>
+    </section>
+    <section id="equipos" class="page"><div class="card"><h2>Equipos</h2><div class="toolbar"><input id="buscar" oninput="renderAll()" placeholder="Buscar equipo, área o ubicación"><button onclick="formEquipo()">+ Equipo / Área manual</button><button onclick="exportarExcel()">Exportar Excel dinámico</button></div><table><thead><tr><th>Código</th><th>Equipo</th><th>Área</th><th>Ubicación</th><th>Último</th><th>Próximo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tablaEquipos"></tbody></table></div></section>
+    <section id="programacion" class="page"><div class="card"><h2>Programar mantenimiento sin registrar</h2><div class="toolbar"><select id="progEquipo"></select><input id="progFecha" type="date"><select id="progTipo"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Otro</option></select><input id="progResp" placeholder="Responsable"><button onclick="programarMtto()">Programar</button></div><table><thead><tr><th>Fecha</th><th>Equipo</th><th>Código</th><th>Tipo</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tablaProgramacion"></tbody></table></div></section>
+    <section id="ots" class="page"><div class="card"><h2>Órdenes de Trabajo</h2><div class="toolbar"><button onclick="formOT()">+ Generar OT</button><button onclick="exportarExcel()">Exportar Excel</button></div><table><thead><tr><th>OT</th><th>Fecha</th><th>Equipo</th><th>Tipo</th><th>Prioridad</th><th>Asignado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="tablaOT"></tbody></table></div></section>
+    <section id="qr" class="page"><div class="card"><h2>Escanear QR</h2><p class="note">Para usar cámara en celular abre la app con enlace HTTPS.</p><button onclick="startScanner()">Iniciar cámara</button><button class="danger" onclick="stopScanner()">Detener</button><div id="reader"></div><div id="qrResult"></div></div></section>
+    <section id="mantenimientos" class="page"><div class="card"><h2>Historial de mantenimientos</h2><div class="toolbar"><select id="histEquipo" onchange="renderHistorial()"><option value="">Todos los equipos</option></select><input id="histMes" type="month" onchange="renderHistorial()"><button onclick="exportarExcel()">Exportar Excel</button></div><table><thead><tr><th>Fecha</th><th>Hora</th><th>Código</th><th>Equipo</th><th>Tipo</th><th>Realizó</th><th>Próximo</th><th>Fotos</th><th>Firma</th><th>Observaciones</th></tr></thead><tbody id="tablaHistorial"></tbody></table></div></section>
+    <section id="reportes" class="page"><div class="card"><h2>Reportes por equipo y mes</h2><div class="toolbar"><select id="repEquipo"></select><input id="repMes" type="month"><button onclick="generarReporte()">Generar reporte</button><button onclick="window.print()">Imprimir / PDF</button></div><div id="reporteSalida"></div></div></section>
+    <section id="config" class="page"><div class="card"><h2>Configuración</h2><button onclick="backupJSON()">Respaldar base JSON</button><label class="upload">Restaurar JSON<input type="file" accept=".json" onchange="restoreJSON(event)"></label><button class="danger" onclick="resetDemo()">Reiniciar base local</button><p class="note">Esta versión guarda datos en el navegador. Para varios celulares con la misma información se requiere base en la nube.</p></div></section>
+  </main>
+</div>
+<dialog id="modal"><div id="modalContent"></div><br><button onclick="modal.close()">Cerrar</button></dialog>
+<script>window.SEED_EQUIPOS = [];</script><script src="qrcode.local.js"></script><script src="app.js"></script>
+</body></html>
